@@ -8,9 +8,11 @@ using UnityEngine.UI;
 public class GameManagerX : MonoBehaviour
 {
     public TextMeshProUGUI scoreText;
+    public TextMeshProUGUI timeText;
     public TextMeshProUGUI gameOverText;
     public GameObject titleScreen;
     public Button restartButton; 
+    public float timeValue;
 
     public List<GameObject> targetPrefabs;
 
@@ -23,12 +25,13 @@ public class GameManagerX : MonoBehaviour
     private float minValueY = -3.75f; //  y value of the center of the bottom-most square
     
     // Start the game, remove title screen, reset score, and adjust spawnRate based on difficulty button clicked
-    public void StartGame()
+    public void StartGame(int difficulty)
     {
-        spawnRate /= 5;
+        spawnRate /= difficulty;
         isGameActive = true;
         StartCoroutine(SpawnTarget());
         score = 0;
+        timeValue = 60;
         UpdateScore(0);
         titleScreen.SetActive(false);
     }
@@ -70,14 +73,32 @@ public class GameManagerX : MonoBehaviour
     public void UpdateScore(int scoreToAdd)
     {
         score += scoreToAdd;
-        scoreText.text = "score";
+        scoreText.text = "score " + score;
+    }
+
+    public void Update()
+    {
+        if(isGameActive == true)
+        {
+            TimeLeft();
+        }
+        if(timeValue < 0)
+        {
+            GameOver();
+        }
+    }
+
+    public void TimeLeft()
+    {
+        timeValue -= Time.deltaTime;
+        timeText.text = "time " + Mathf.Round(timeValue);
     }
 
     // Stop game, bring up game over text and restart button
     public void GameOver()
     {
         gameOverText.gameObject.SetActive(true);
-        restartButton.gameObject.SetActive(false);
+        restartButton.gameObject.SetActive(true);
         isGameActive = false;
         return;
     }
@@ -86,6 +107,7 @@ public class GameManagerX : MonoBehaviour
     public void RestartGame()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        return;
     }
 
 }
