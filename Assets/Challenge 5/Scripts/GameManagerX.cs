@@ -79,6 +79,7 @@ public class GameManagerX : MonoBehaviour
         gameOverText.gameObject.SetActive(true);
         restartButton.gameObject.SetActive(false);
         isGameActive = false;
+        return;
     }
 
     // Restart game by reloading the scene
